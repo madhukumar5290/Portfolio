@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMS Demo | Madhu Kumar Sikilammetla</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.lms-container{max-width:960px;margin:0 auto;padding:5rem 3rem}
+.lms-shell{background:var(--bg2);border:1px solid var(--border);overflow:hidden}
+.lms-topbar{background:#0d1117;border-bottom:1px solid var(--border);padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.lms-brand{font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.lms-user{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.06em;color:var(--muted)}
+.lms-body{display:grid;grid-template-columns:260px 1fr;min-height:520px}
+.lms-sidebar{background:#0d1117;border-right:1px solid var(--border);padding:1.5rem 0}
+.lms-sidebar-heading{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:.75rem 1.5rem;margin-bottom:.25rem}
+.lms-menu-item{padding:.85rem 1.5rem;cursor:pointer;display:flex;align-items:center;gap:.75rem;transition:background .2s;border-left:2px solid transparent}
+.lms-menu-item:hover{background:rgba(255,255,255,.03)}
+.lms-menu-item.active{background:rgba(212,168,83,.07);border-left-color:var(--accent)}
+.lms-menu-icon{font-size:.9rem;flex-shrink:0}
+.lms-menu-text{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.06em;color:var(--muted)}
+.lms-menu-item.active .lms-menu-text{color:var(--accent)}
+.lms-status{display:inline-block;font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.06em;padding:.15rem .5rem;margin-left:auto}
+.status-complete{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.25)}
+.status-inprog{background:rgba(212,168,83,.15);color:var(--accent);border:1px solid rgba(212,168,83,.25)}
+.status-locked{background:rgba(122,127,138,.1);color:var(--muted);border:1px solid var(--border)}
+.lms-content{padding:2.5rem}
+/* Screens */
+.lms-screen{display:none}.lms-screen.active{display:block}
+.course-welcome{text-align:center;padding:2rem 0}
+.cw-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--white);margin-bottom:.5rem}
+.cw-sub{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.08em;color:var(--muted);margin-bottom:2rem}
+.progress-ring-wrap{position:relative;width:100px;height:100px;margin:0 auto 2rem}
+.progress-ring{transform:rotate(-90deg)}
+.progress-ring circle{fill:none;stroke-width:6}
+.ring-bg{stroke:var(--border)}
+.ring-fill{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--accent)}
+.course-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin:2rem 0}
+.cm-item{background:var(--bg3);padding:1rem;text-align:center}
+.cm-val{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--accent);display:block;line-height:1}
+.cm-lbl{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:.3rem;display:block}
+/* Lesson screen */
+.lesson-header{border-bottom:1px solid var(--border);padding-bottom:1.5rem;margin-bottom:2rem}
+.lesson-num{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem}
+.lesson-title{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:400;color:var(--white);line-height:1.2}
+.lesson-body{font-family:'Cormorant Garamond',serif;font-size:1.05rem;line-height:1.8;color:rgba(232,228,220,.7);margin-bottom:1.75rem}
+.lesson-highlight{background:var(--surface);border-left:3px solid var(--accent);padding:1.25rem 1.75rem;margin:1.5rem 0}
+.lesson-highlight p{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--text);line-height:1.65;margin:0}
+.lesson-actions{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+/* Quiz */
+.quiz-q{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--white);margin-bottom:1.5rem;line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:.65rem;margin-bottom:2rem}
+.quiz-opt{background:var(--bg3);border:1px solid var(--border);padding:1rem 1.25rem;cursor:pointer;display:flex;align-items:start;gap:.9rem;transition:all .2s}
+.quiz-opt:hover{border-color:var(--accent)}
+.quiz-opt.selected{border-color:var(--accent);background:rgba(212,168,83,.07)}
+.quiz-opt.correct{border-color:#4ade80;background:rgba(74,222,128,.07)}
+.quiz-opt.wrong{border-color:var(--accent3);background:rgba(232,93,74,.07)}
+.qo-key{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.08em;color:var(--accent);flex-shrink:0;margin-top:.15rem}
+.qo-text{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--text);line-height:1.4}
+.quiz-fb{padding:1rem 1.5rem;margin-bottom:1.5rem;display:none}
+.quiz-fb.visible{display:block}
+.quiz-fb.correct{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:#4ade80}
+.quiz-fb.wrong{background:rgba(232,93,74,.1);border:1px solid rgba(232,93,74,.25);color:var(--accent3)}
+.quiz-fb p{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.06em;line-height:1.5}
+/* Certificate */
+.cert-shell{background:linear-gradient(135deg,#0f1520 0%,#1a1f2a 100%);border:1px solid rgba(212,168,83,.3);padding:3rem;text-align:center;position:relative;overflow:hidden}
+.cert-shell::before,.cert-shell::after{content:'';position:absolute;width:200px;height:200px;border:1px solid rgba(212,168,83,.08);border-radius:50%}
+.cert-shell::before{top:-100px;left:-100px}.cert-shell::after{bottom:-100px;right:-100px}
+.cert-badge{font-size:3rem;margin-bottom:1rem}
+.cert-issued{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.cert-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--white);margin-bottom:.5rem}
+.cert-awarded{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--muted);margin-bottom:1.5rem}
+.cert-name{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:var(--accent);margin-bottom:1.5rem;border-bottom:1px solid rgba(212,168,83,.3);padding-bottom:1rem}
+.cert-detail{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.08em;color:var(--muted)}
+.xapi-log{background:#0d1117;border:1px solid var(--border);padding:1.25rem;margin-top:1.5rem;max-height:160px;overflow-y:auto}
+.xapi-title{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem}
+.xapi-stmt{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.04em;color:#4ade80;line-height:1.8;border-bottom:1px solid rgba(255,255,255,.04);padding-bottom:.4rem;margin-bottom:.4rem}
+.xapi-stmt .verb{color:var(--accent)}.xapi-stmt .obj{color:var(--accent2)}
+@media(max-width:700px){.lms-body{grid-template-columns:1fr}.lms-sidebar{display:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">MK.</a>
+  <ul class="nav-links">
+    <li><a href="work.html">Work</a></li><li><a href="about.html">About</a></li>
+    <li><a href="certifications.html">Certifications</a></li><li><a href="id-frameworks.html">ID Cheat Sheet</a></li>
+    <li><a href="articles.html">Articles</a></li><li><a href="spot-the-bug.html">Spot the Bug ↗</a></li>
+    <li><a href="id-model-selector.html">ID Model Selector ↗</a></li><li><a href="lms-demo.html" class="active">LMS Demo ↗</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta">Let's Talk</a>
+</nav>
+
+<div class="lms-container">
+  <div style="margin-bottom:2.5rem">
+    <div class="eyebrow fade-up">Interactive Demo</div>
+    <h1 class="page-title fade-up" style="font-size:clamp(2.5rem,5vw,4rem)">A fully functional<br><em>LMS in your browser.</em></h1>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--muted);max-width:600px;margin-top:.75rem" class="fade-up">Boot screen, live xAPI stream, structured lessons, knowledge check, and certificate — all running in real time. Watch the xAPI statements fire as you complete each step.</p>
+  </div>
+
+  <div class="lms-shell fade-up">
+    <div class="lms-topbar">
+      <div class="lms-brand">🎓 NexusLMS · Demo Portal</div>
+      <div class="lms-user">Learner: Guest User &nbsp;|&nbsp; <span style="color:#4ade80">● Active Session</span></div>
+    </div>
+    <div class="lms-body">
+      <div class="lms-sidebar">
+        <div class="lms-sidebar-heading">Course Contents</div>
+        <div class="lms-menu-item active" id="nav-overview" onclick="goTo('overview')">
+          <span class="lms-menu-icon">🏠</span><span class="lms-menu-text">Overview</span><span class="lms-status status-inprog" id="st-overview">Active</span>
+        </div>
+        <div class="lms-menu-item" id="nav-lesson1" onclick="goTo('lesson1')">
+          <span class="lms-menu-icon">📖</span><span class="lms-menu-text">1. What is SCORM?</span><span class="lms-status status-locked" id="st-lesson1">Locked</span>
+        </div>
+        <div class="lms-menu-item" id="nav-lesson2" onclick="goTo('lesson2')">
+          <span class="lms-menu-icon">📖</span><span class="lms-menu-text">2. xAPI vs SCORM</span><span class="lms-status status-locked" id="st-lesson2">Locked</span>
+        </div>
+        <div class="lms-menu-item" id="nav-quiz" onclick="goTo('quiz')">
+          <span class="lms-menu-icon">✅</span><span class="lms-menu-text">Knowledge Check</span><span class="lms-status status-locked" id="st-quiz">Locked</span>
+        </div>
+        <div class="lms-menu-item" id="nav-cert" onclick="goTo('cert')">
+          <span class="lms-menu-icon">🏆</span><span class="lms-menu-text">Certificate</span><span class="lms-status status-locked" id="st-cert">Locked</span>
+        </div>
+        <div class="lms-sidebar-heading" style="margin-top:1.5rem">Live xAPI Log</div>
+        <div style="padding:0 1rem">
+          <div id="mini-xapi" style="font-family:'DM Mono',monospace;font-size:.52rem;line-height:1.7;color:#4ade80;word-break:break-all"></div>
+        </div>
+      </div>
+      <div class="lms-content">
+
+        <!-- OVERVIEW -->
+        <div class="lms-screen active" id="screen-overview">
+          <div class="course-welcome">
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring" width="100" height="100"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
+              <div class="ring-pct" id="ring-pct">0%</div>
+            </div>
+            <div class="cw-title">SCORM & xAPI Fundamentals</div>
+            <div class="cw-sub">A Portfolio Course · Delivered by NexusLMS Demo</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--muted);max-width:400px;margin:0 auto 1.75rem;line-height:1.65">A live demonstration of LMS delivery — SCORM/xAPI packaging, tracked completion, knowledge assessment, and certificate generation. All running in your browser.</p>
+            <div class="course-meta">
+              <div class="cm-item"><span class="cm-val">3</span><span class="cm-lbl">Modules</span></div>
+              <div class="cm-item"><span class="cm-val" id="completed-count">0</span><span class="cm-lbl">Completed</span></div>
+              <div class="cm-item"><span class="cm-val">~8</span><span class="cm-lbl">Minutes</span></div>
+            </div>
+            <button class="btn-primary" onclick="startCourse()">Launch Course →</button>
+          </div>
+        </div>
+
+        <!-- LESSON 1 -->
+        <div class="lms-screen" id="screen-lesson1">
+          <div class="lesson-header">
+            <div class="lesson-num">Module 01 of 03</div>
+            <div class="lesson-title">What is SCORM?</div>
+          </div>
+          <p class="lesson-body">SCORM — Sharable Content Object Reference Model — is the technical standard that allows eLearning content to communicate with a Learning Management System. When you publish a Storyline or Captivate course to SCORM, you're creating a package that any SCORM-compliant LMS can launch, track, and report on.</p>
+          <div class="lesson-highlight"><p>SCORM tells the LMS three things: did the learner launch the course, did they complete it, and did they pass the assessment. Everything else — where they clicked, how long they paused, which branches they chose — disappears.</p></div>
+          <p class="lesson-body">SCORM 1.2 and SCORM 2004 are the two versions you'll encounter in practice. SCORM 1.2 is older but almost universally supported. SCORM 2004 adds sequencing and navigation rules but has inconsistent LMS support. In practice, most organisations deploy SCORM 1.2 unless they have a specific reason not to.</p>
+          <p class="lesson-body">The LMS-SCORM communication happens through a JavaScript API. The content calls <code style="font-family:'DM Mono',monospace;font-size:.85rem;color:var(--accent);background:var(--surface);padding:.1rem .4rem">LMSInitialize()</code> when it launches and <code style="font-family:'DM Mono',monospace;font-size:.85rem;color:var(--accent);background:var(--surface);padding:.1rem .4rem">LMSSetValue()</code> to send completion and score data. The LMS stores it against the learner's record.</p>
+          <div class="lesson-actions">
+            <button class="btn-ghost" onclick="goTo('overview')">← Back</button>
+            <button class="btn-primary" onclick="completeLesson('lesson1')">Mark Complete & Continue →</button>
+          </div>
+        </div>
+
+        <!-- LESSON 2 -->
+        <div class="lms-screen" id="screen-lesson2">
+          <div class="lesson-header">
+            <div class="lesson-num">Module 02 of 03</div>
+            <div class="lesson-title">xAPI vs SCORM — The Difference That Matters</div>
+          </div>
+          <p class="lesson-body">xAPI (Experience API, also called Tin Can) was designed to fix what SCORM couldn't do. While SCORM is limited to tracking course completions inside an LMS, xAPI can track any learning experience — a conversation, a simulation, a job task, a mobile activity — and send that data to a Learning Record Store (LRS) anywhere, not just an LMS.</p>
+          <div class="lesson-highlight"><p>The xAPI statement format is simple: <strong style="color:var(--accent)">Actor → Verb → Object</strong>. "Madhu completed Module 1." "Guest User answered Question 3 correctly." Every interaction becomes a structured data record.</p></div>
+          <p class="lesson-body">The LRS receives, stores, and queries xAPI statements. Unlike an LMS, it doesn't deliver content — it just stores the evidence of learning. You can connect an LRS to Power BI, Tableau, or any analytics platform to build dashboards that show what learners actually did, not just whether they clicked through.</p>
+          <p class="lesson-body">When should you use xAPI over SCORM? When you need more than pass/fail data. When learning happens outside the LMS. When you want to connect learning data to performance data. When you're building a serious analytics capability. Otherwise, SCORM 1.2 remains the practical default.</p>
+          <div class="lesson-actions">
+            <button class="btn-ghost" onclick="goTo('lesson1')">← Back</button>
+            <button class="btn-primary" onclick="completeLesson('lesson2')">Mark Complete & Continue →</button>
+          </div>
+        </div>
+
+        <!-- QUIZ -->
+        <div class="lms-screen" id="screen-quiz">
+          <div class="lesson-header">
+            <div class="lesson-num">Knowledge Check</div>
+            <div class="lesson-title">Test Your Understanding</div>
+          </div>
+          <div id="q-container"></div>
+          <div class="quiz-fb" id="quiz-fb"><p id="quiz-fb-text"></p></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-family:'DM Mono',monospace;font-size:.62rem;color:var(--muted)" id="q-counter">Question 1 of 3</div>
+            <button class="btn-primary" id="q-submit" onclick="submitAnswer()" disabled>Submit →</button>
+          </div>
+        </div>
+
+        <!-- CERT -->
+        <div class="lms-screen" id="screen-cert">
+          <div class="cert-shell">
+            <div class="cert-badge">🏆</div>
+            <div class="cert-issued">Certificate of Completion</div>
+            <div class="cert-title">SCORM & xAPI Fundamentals</div>
+            <div class="cert-awarded">This certifies that</div>
+            <div class="cert-name">Guest User</div>
+            <div class="cert-awarded">has successfully completed this course with a passing score.</div>
+            <div class="cert-detail" style="margin-top:1.5rem" id="cert-date"></div>
+          </div>
+          <div class="xapi-log" id="xapi-full-log">
+            <div class="xapi-title">📡 Live xAPI Statement Log</div>
+          </div>
+          <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap">
+            <button class="btn-primary" onclick="window.print()">Download Certificate</button>
+            <a href="work.html" class="btn-ghost">See Real Projects →</a>
+            <button class="btn-ghost" onclick="restartLMS()">Restart Demo</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Madhu Kumar Sikilammetla · Instructional Designer & eLearning Developer · 2024</div>
+  <ul class="footer-links"><li><a href="https://www.linkedin.com/in/madhu-kumar-sikilammetla-22694598" target="_blank">LinkedIn</a></li><li><a href="work.html">Work</a></li><li><a href="contact.html">Contact</a></li></ul>
+</footer>
+
+<script src="main.js"></script>
+<script>
+const xapiLog=[];
+const questions=[
+  {q:'What does SCORM primarily enable?',opts:['Track any learning experience anywhere','Communication between eLearning content and an LMS','Build AR/VR learning experiences','Generate AI-personalized narration'],correct:1,exp:'Correct. SCORM enables structured communication between a course and an LMS — passing completion status, score, and basic interaction data.'},
+  {q:'What is the xAPI statement format?',opts:['Subject → Predicate → Complement','Input → Process → Output','Actor → Verb → Object','Learner → Course → LMS'],correct:2,exp:'Correct. Every xAPI statement follows the Actor → Verb → Object pattern. For example: "Guest User completed Module 1."'},
+  {q:'When is xAPI the better choice over SCORM 1.2?',opts:['When you need faster course loading times','When learning happens outside the LMS and you need detailed behavioural data','When your LMS doesn\'t support SCORM','When you want to add AR/VR content to your course'],correct:1,exp:'Correct. xAPI is the right choice when learning extends beyond the LMS, or when you need detailed behavioural data beyond pass/fail and completion.'}
+];
+let currentQ=0,quizScore=0,selectedOpt=null,qAnswered=false;
+const completedScreens={overview:false,lesson1:false,lesson2:false,quiz:false};
+
+function fireXAPI(actor,verb,obj,extra){
+  const stmt={actor,verb,object:obj,timestamp:new Date().toLocaleTimeString(),...(extra||{})};
+  xapiLog.push(stmt);
+  const mini=document.getElementById('mini-xapi');
+  mini.innerHTML='<span style="color:var(--muted)">'+stmt.timestamp+'</span> <span style="color:#4ade80">'+actor+'</span> <span style="color:var(--accent)">'+verb+'</span> <span style="color:var(--accent2)">'+obj+'</span><br>'+mini.innerHTML;
+  const full=document.getElementById('xapi-full-log');
+  if(full){full.innerHTML+='<div class="xapi-stmt"><span style="color:var(--muted)">'+stmt.timestamp+'</span> · <span class="verb">'+verb+'</span> · <span class="obj">'+obj+'</span>'+(extra?` · <span style="color:var(--muted)">${JSON.stringify(extra)}</span>`:'')+' </div>';}
+}
+
+function updateProgress(){
+  const done=Object.values(completedScreens).filter(Boolean).length;
+  const pct=Math.round(done/4*100);
+  document.getElementById('completed-count').textContent=done;
+  document.getElementById('ring-pct').textContent=pct+'%';
+  const offset=276.46*(1-pct/100);
+  document.getElementById('ring-fill').style.strokeDashoffset=offset;
+}
+
+function goTo(screen){
+  document.querySelectorAll('.lms-screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.lms-menu-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  document.getElementById('nav-'+screen).classList.add('active');
+}
+
+function startCourse(){
+  unlock('lesson1');
+  fireXAPI('Guest User','launched','SCORM & xAPI Fundamentals');
+  goTo('lesson1');
+}
+
+function unlock(screen){
+  document.getElementById('nav-'+screen).querySelector('.lms-menu-item')||document.getElementById('nav-'+screen);
+  document.getElementById('st-'+screen).textContent='Open';
+  document.getElementById('st-'+screen).className='lms-status status-inprog';
+}
+
+function completeLesson(lesson){
+  completedScreens[lesson]=true;
+  document.getElementById('st-'+lesson).textContent='Done';
+  document.getElementById('st-'+lesson).className='lms-status status-complete';
+  fireXAPI('Guest User','completed','Module: '+lesson.replace('lesson','Lesson '));
+  updateProgress();
+  if(lesson==='lesson1'){unlock('lesson2');goTo('lesson2');}
+  else if(lesson==='lesson2'){unlock('quiz');initQuiz();goTo('quiz');}
+}
+
+function initQuiz(){
+  renderQ();
+}
+
+function renderQ(){
+  const q=questions[currentQ];
+  qAnswered=false; selectedOpt=null;
+  document.getElementById('q-submit').disabled=true;
+  document.getElementById('quiz-fb').classList.remove('visible','correct','wrong');
+  document.getElementById('q-counter').textContent='Question '+(currentQ+1)+' of '+questions.length;
+  document.getElementById('q-container').innerHTML=`<div class="quiz-q">${q.q}</div><div class="quiz-options">${q.opts.map((o,i)=>`<div class="quiz-opt" id="opt-${i}" onclick="selectOpt(${i})"><div class="qo-key">${String.fromCharCode(65+i)}</div><div class="qo-text">${o}</div></div>`).join('')}</div>`;
+}
+
+function selectOpt(i){
+  if(qAnswered) return;
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('opt-'+i).classList.add('selected');
+  selectedOpt=i;
+  document.getElementById('q-submit').disabled=false;
+}
+
+function submitAnswer(){
+  if(selectedOpt===null||qAnswered) return;
+  qAnswered=true;
+  const q=questions[currentQ];
+  const correct=selectedOpt===q.correct;
+  if(correct) quizScore++;
+  document.getElementById('opt-'+selectedOpt).classList.add(correct?'correct':'wrong');
+  if(!correct) document.getElementById('opt-'+q.correct).classList.add('correct');
+  const fb=document.getElementById('quiz-fb');
+  document.getElementById('quiz-fb-text').textContent=(correct?'✓ Correct! ':'✗ Incorrect. ')+q.exp;
+  fb.className='quiz-fb visible '+(correct?'correct':'wrong');
+  fireXAPI('Guest User',correct?'answered correctly':'answered incorrectly','Question '+(currentQ+1),{score:correct?1:0});
+
+  setTimeout(()=>{
+    currentQ++;
+    if(currentQ<questions.length){ renderQ(); }
+    else { finishQuiz(); }
+  },2000);
+}
+
+function finishQuiz(){
+  const pass=quizScore>=2;
+  completedScreens.quiz=true;
+  document.getElementById('st-quiz').textContent='Done';
+  document.getElementById('st-quiz').className='lms-status status-complete';
+  fireXAPI('Guest User',pass?'passed':'failed','Knowledge Check',{score:quizScore,outOf:3});
+  updateProgress();
+  if(pass){ unlock('cert'); completedScreens.cert=true; document.getElementById('st-cert').textContent='Done'; document.getElementById('st-cert').className='lms-status status-complete'; fireXAPI('Guest User','earned','Certificate of Completion'); document.getElementById('cert-date').textContent='Completed: '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); updateProgress(); goTo('cert'); }
+  else { document.getElementById('q-container').innerHTML=`<div style="text-align:center;padding:2rem"><div style="font-size:2.5rem;margin-bottom:1rem">😕</div><div class="lesson-title" style="color:var(--accent)">Score: ${quizScore}/3</div><p class="lesson-body">You need 2 correct to pass. Review the lessons and try again.</p><button class="btn-primary" onclick="retryQuiz()">Retry Quiz →</button></div>`; }
+}
+
+function retryQuiz(){ currentQ=0; quizScore=0; renderQ(); }
+
+function restartLMS(){
+  Object.keys(completedScreens).forEach(k=>completedScreens[k]=false);
+  currentQ=0;quizScore=0;
+  ['lesson1','lesson2','quiz','cert'].forEach(s=>{
+    document.getElementById('st-'+s).textContent='Locked';
+    document.getElementById('st-'+s).className='lms-status status-locked';
+  });
+  document.getElementById('st-overview').textContent='Active';
+  document.getElementById('st-overview').className='lms-status status-inprog';
+  document.getElementById('mini-xapi').innerHTML='';
+  updateProgress();
+  goTo('overview');
+}
+
+fireXAPI('Guest User','accessed','LMS Demo Portal');
+</script>
+</body>
+</html>
